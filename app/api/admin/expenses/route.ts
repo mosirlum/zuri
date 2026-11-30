@@ -49,6 +49,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Category and an amount above 0 are required" }, { status: 400 });
     }
 
+    if (/^other_/.test(String(category)) && !toText(description, 300)) {
+      return NextResponse.json({ error: "Write what this expense is" }, { status: 400 });
+    }
+
     const result = await sql`
       INSERT INTO expenses (
         category, description, amount, currency,

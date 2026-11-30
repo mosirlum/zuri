@@ -103,7 +103,7 @@ function AddExpenseForm({ onClose, onSave, initialType }: {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        category, description, amount: parseFloat(amount),
+        category, description: description.trim(), amount: parseFloat(amount),
         currency: "TZS", expense_date: expenseDate,
         expense_type: expenseType,
         period_months: expenseType === "periodic" ? periodMonths : 1,
@@ -117,6 +117,7 @@ function AddExpenseForm({ onClose, onSave, initialType }: {
   const inp = "w-full border border-ink/15 bg-paper text-ink px-3 py-2.5 rounded-lg text-sm outline-none focus:border-gold transition-colors";
   const lbl = "block text-xs tracking-widest uppercase text-muted mb-1.5 font-medium";
   const categories = expenseType === "monthly" ? MONTHLY_CATEGORIES : PERIODIC_CATEGORIES;
+  const isOther = category === "other_monthly" || category === "other_periodic";
 
   return (
     <div className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
@@ -156,10 +157,11 @@ function AddExpenseForm({ onClose, onSave, initialType }: {
           </div>
 
           <div>
-            <label className={lbl}>Description *</label>
+            <label className={lbl}>{isOther ? "What is this expense? *" : "Note (optional)"}</label>
             <input value={description} onChange={e => setDescription(e.target.value)}
-              autoComplete="off" className={inp}
-              placeholder={expenseType === "monthly" ? "Umeme — January 2026" : "Insurance renewal — all vehicles"} />
+              autoComplete="off" maxLength={120} className={inp}
+              placeholder={isOther ? "e.g. Office chairs, Staff party" : expenseType === "monthly" ? "Umeme — January 2026" : "Insurance renewal — all vehicles"} />
+            {isOther && <p className="text-xs text-muted mt-1.5">This name is what you will see in the list.</p>}
           </div>
 
           <div>
@@ -191,7 +193,7 @@ function AddExpenseForm({ onClose, onSave, initialType }: {
 
         <div className="px-6 py-4 border-t border-ink/10 flex gap-3 justify-end">
           <button onClick={onClose} className="px-5 py-2.5 text-sm text-muted border border-ink/15 rounded-xl">Cancel</button>
-          <button onClick={handleSave} disabled={saving || !description || !amount}
+          <button onClick={handleSave} disabled={saving || !amount || (isOther && !description.trim())}
             className="px-5 py-2.5 text-sm bg-gold text-ink rounded-xl font-medium hover:bg-gold/90 disabled:opacity-50">
             {saving ? "Saving..." : "Save Expense"}
           </button>
@@ -774,7 +776,7 @@ export default function FinancePage() {
                           <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
                             {new Date(e.expense_date).toLocaleDateString("en-TZ", { day: "numeric", month: "short", year: "numeric" })}
                           </td>
-                          <td className="px-4 py-3 text-sm text-ink">{e.description}</td>
+                          <td className="px-4 py-3 text-sm text-ink">{e.description || getCategoryLabel(e.category)}</td>
                           <td className="px-4 py-3">
                             <span className="text-xs px-2 py-1 rounded-lg bg-paper-soft border border-ink/10 text-ink-soft whitespace-nowrap">
                               {getCategoryLabel(e.category)}
