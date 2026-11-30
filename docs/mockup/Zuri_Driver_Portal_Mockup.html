@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zuri – Ukurasa wa Dereva (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf7f1; --soft:#f1ece1; --cream:#ede5d3; --ink:#1c1814; --ink2:#3a3530;
+    --muted:#695e50; --gold:#b8843a; --gold-deep:#8a5f24; --line:#e3dac7;
+    --green:#2f7d4f; --red:#b3402f; --amber:#c98a1b; --blue:#3b6ea5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Manrope',system-ui,sans-serif;background:#d9d2c3;color:var(--ink);padding:32px 16px 56px}
+  h1.t{font-family:'Cormorant Garamond',serif;font-size:34px;text-align:center;font-weight:600}
+  p.sub{text-align:center;color:var(--muted);font-size:14px;margin:6px 0 34px}
+  .row{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;align-items:flex-start}
+  .col{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .cap{font-size:13px;font-weight:700;color:var(--ink2);letter-spacing:.04em;text-transform:uppercase}
+
+  .phone{width:375px;height:760px;background:#111;border-radius:42px;padding:11px;box-shadow:0 24px 50px rgba(0,0,0,.28)}
+  .screen{background:var(--paper);height:100%;border-radius:32px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .status{display:flex;justify-content:space-between;padding:12px 22px 4px;font-size:12px;font-weight:700}
+  .scroll{flex:1;overflow-y:auto;padding:6px 16px 16px;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+
+  .top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 14px}
+  .hi{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:700;line-height:1.1}
+  .hi small{display:block;font-family:'Manrope';font-size:12px;font-weight:600;color:var(--muted);margin-top:3px}
+  .av{width:38px;height:38px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .sec{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;margin:6px 0 10px}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .mini{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center}
+  .mini .v{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;line-height:1}
+  .mini .n{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.3;font-weight:600}
+
+  .hero{background:linear-gradient(160deg,#2a2218,#1c1814);color:#fff;border-radius:22px;padding:18px;margin-bottom:12px}
+  .hero .lbl{color:#cdbb97}
+  .ratio{font-family:'Cormorant Garamond',serif;font-size:62px;font-weight:700;line-height:1;margin:6px 0 2px;color:#f0c779}
+  .ratio small{font-size:26px;font-weight:700;color:#cdbb97}
+  .say{font-size:14px;line-height:1.45;color:#f3ead9}
+  .badge{display:inline-block;margin-top:10px;background:rgba(47,125,79,.25);color:#8fe0b0;border:1px solid rgba(143,224,176,.4);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:800}
+  .meter{position:relative;height:12px;border-radius:99px;background:rgba(255,255,255,.14);margin:16px 0 6px}
+  .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#b8843a,#f0c779)}
+  .mlab{display:flex;justify-content:space-between;font-size:10.5px;color:#cdbb97;font-weight:600}
+
+  /* Hali ya leo */
+  .today{border:2px solid var(--gold);background:#fffaf0}
+  .today .q{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;line-height:1.15;margin:4px 0 4px}
+  .today .s{font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.45}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .opt{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center;font-size:13px;font-weight:800;line-height:1.25}
+  .opt span{display:block;font-size:24px;margin-bottom:3px}
+  .opt small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:2px}
+  .opt.sel{background:var(--gold);border-color:var(--gold-deep);color:#fff}
+  .opt.sel small{color:#fff3dc}
+  .btn{display:block;width:100%;background:var(--ink);color:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:800;font-size:14px;margin-top:12px}
+
+  .alert{background:#fff7e3;border:1px solid #ecd8a3;border-radius:16px;padding:14px;font-size:13px;line-height:1.5;color:#5b4416;margin-bottom:12px;display:flex;gap:11px}
+  .alert .ic{font-size:24px;line-height:1}
+  .alert b{color:var(--gold-deep)}
+
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+  .cal div{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:700}
+  .cal .s{background:var(--green);color:#fff}
+  .cal .p{background:var(--gold);color:#fff}
+  .cal .r{background:#dfe7f1;color:var(--blue)}
+  .cal .b{background:#efc9c1;color:var(--red)}
+  .cal .f{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+  .leg{display:flex;gap:11px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted);font-weight:600}
+  .leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+
+  .nav{display:flex;border-top:1px solid var(--line);background:#fff;padding:8px 6px 14px}
+  .nav div{flex:1;text-align:center;font-size:10.5px;font-weight:700;color:var(--muted)}
+  .nav div.on{color:var(--gold-deep)}
+  .nav div span{display:block;font-size:19px;margin-bottom:1px}
+
+  /* notification */
+  .notif{margin:4px 0 14px;background:rgba(28,24,20,.92);color:#fff;border-radius:18px;padding:13px 14px;display:flex;gap:11px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+  .notif .app{width:34px;height:34px;border-radius:9px;background:var(--gold);display:grid;place-items:center;font-weight:800;font-family:'Cormorant Garamond',serif;font-size:18px;flex:none}
+  .notif .t1{font-size:12px;color:#cdbb97;font-weight:700;display:flex;justify-content:space-between}
+  .notif .t2{font-size:13.5px;line-height:1.4;margin-top:3px;font-weight:600}
+
+  .spots{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  .spots span{background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700}
+  .spots span.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .photo{margin-top:10px;border:1.5px dashed var(--gold);border-radius:14px;padding:16px;text-align:center;font-size:12.5px;font-weight:700;color:var(--gold-deep);background:#fffaf0}
+
+  .trip{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+  .trip .r{font-weight:800;font-size:14px}
+  .trip .d{font-size:12px;color:var(--muted);margin-top:3px}
+  .pill{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--ink2);margin-top:8px;margin-right:5px}
+  .pill.g{background:#dcefe3;color:var(--green)}
+
+  .bars{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:12px;position:relative}
+  .bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;font-weight:700;color:var(--muted)}
+  .bars .b i{width:100%;border-radius:8px 8px 4px 4px;background:var(--cream);margin-bottom:6px}
+  .bars .b.now i{background:var(--gold)}
+  .bars .b em{font-style:normal;color:var(--ink);margin-bottom:4px;font-size:12px}
+
+  .doc{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+  .doc:last-child{border:0}
+  .ok{color:var(--green);font-weight:800;font-size:12px}
+  .warn{color:var(--amber);font-weight:800;font-size:12px}
+
+  .note{max-width:820px;margin:40px auto 0;background:#fff;border-radius:18px;padding:22px 26px;font-size:14px;line-height:1.65;color:var(--ink2)}
+  .note h3{font-family:'Cormorant Garamond',serif;font-size:22px;margin-bottom:8px}
+  .note li{margin-left:18px;margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<h1 class="t">Ukurasa wa Dereva</h1>
+<p class="sub">Mockup ya simu · namba zote ni mfano</p>
+
+<div class="row">
+
+  <!-- ═════ 1 · NYUMBANI ═════ -->
+  <div class="col">
+    <div class="cap">1 · Nyumbani</div>
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●● 4G</span></div>
+      <div class="scroll">
+        <div class="top">
+          <div class="hi">Mambo, Juma<small>Novemba 2026 · siku ya 25 kati ya 30</small></div>
+          <div class="av">J</div>
+        </div>
+
+        <div class="alert">
+          <div class="ic">🚗</div>
+          <div><b>Gari lako limekaa ofisini siku 2.</b> Nenda kapaki mahali wateja wanapopita, kama Posta, hoteli au uwanja wa ndege. Ukikaa ofisini hatupati wateja.</div>
+        </div>
+
+        <div class="hero">
+          <div class="lbl">Performance yako mwezi huu</div>
+          <div class="ratio">82<small>%</small></div>
+          <div class="say">Siku <b>18 kati ya 22</b> umekuwa kazini au umepaki kutafuta wateja. Uko vizuri.</div>
+          <div class="badge">🔥 Safi, endelea hivyo</div>
+          <div class="meter"><i style="width:82%"></i></div>
+          <div class="mlab"><span>0%</span><span>Lengo la kampuni: 70%</span><span>100%</span></div>
+        </div>
+
+        <div class="three">
+          <div class="mini"><div class="v" style="color:var(--green)">7</div><div class="n">siku za safari</div></div>
+          <div class="mini"><div class="v" style="color:var(--gold-deep)">11</div><div class="n">siku za kupaki</div></div>
+          <div class="mini"><div class="v" style="color:var(--red)">4</div><div class="n">siku za ofisini</div></div>
+        </div>
+
+        <div class="card">
+          <div class="lbl">Siku zangu mwezi huu</div>
+          <div class="cal" id="cal"></div>
+          <div class="leg">
+            <span style="--c:var(--green)">Safari</span>
+            <span style="--c:var(--gold)">Nimepaki</span>
+            <span style="--c:#dfe7f1">Pumziko</span>
+            <span style="--c:#efc9c1">Ofisini</span>
+          </div>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="on"><span>🏠</span>Nyumbani</div>
+        <div><span>📍</span>Leo</div>
+        <div><span>🧳</span>Safari</div>
+        <div><span>📈</span>Miezi</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ═════ 2 · LEO ═════ -->
+  <div class="col">
+    <div class="cap">2 · Leo uko wapi?</div>
+    <div class="phone"><div class="screen">
+      <div class="status"><span>8:00</span><span>●●● 4G</span></div>
+      <div class="scroll">
+        <div class="notif">
+          <div class="app">Z</div>
+          <div>
+            <div class="t1"><span>ZURI TOURS</span><span>sasa</span></div>
+            <div class="t2">Habari za asubuhi Juma! Gari lako halina kazi leo. Kapaki Posta au hoteli, wateja wanapita huko. 💪</div>
+          </div>
+        </div>
+
+        <div class="card today">
+          <div class="lbl">Jumanne, 25 Novemba</div>
+          <div class="q">Leo upo wapi?</div>
+          <div class="s">Chagua hali yako ya leo. Inachukua sekunde 5.</div>
+          <div class="opts">
+            <div class="opt"><span>🧳</span>Safarini<small>nina booking</small></div>
+            <div class="opt sel"><span>📍</span>Nimepaki<small>natafuta wateja</small></div>
+            <div class="opt"><span>🏢</span>Nipo ofisini<small>sina kazi</small></div>
+            <div class="opt"><span>😴</span>Pumziko<small>nimeruhusiwa</small></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="lbl">Umepaki wapi?</div>
+          <div class="spots">
+            <span>Posta</span><span class="sel">Uwanja wa Ndege</span><span>Serena</span><span>Kariakoo</span><span>Masaki</span><span>Mlimani City</span><span>Nyingine…</span>
+          </div>
+          <div class="photo">📸 Piga picha ya gari ulipopaki</div>
+          <div class="btn">Tuma</div>
+        </div>
+      </div>
+      <div class="nav">
+        <div><span>🏠</span>Nyumbani</div>
+        <div class="on"><span>📍</span>Leo</div>
+        <div><span>🧳</span>Safari</div>
+        <div><span>📈</span>Miezi</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ═════ 3 · SAFARI ═════ -->
+  <div class="col">
+    <div class="cap">3 · Safari zangu</div>
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●● 4G</span></div>
+      <div class="scroll">
+        <div class="top">
+          <div class="hi">Safari zangu<small>Novemba 2026 · safari 4</small></div>
+          <div class="av">J</div>
+        </div>
+
+        <div class="trip">
+          <div class="r">Dar → Dodoma</div>
+          <div class="d">11–13 Nov · Mwanga Holdings</div>
+          <span class="pill g">Nje ya Dar</span><span class="pill">Siku 3</span>
+        </div>
+        <div class="trip">
+          <div class="r">Dar → Morogoro</div>
+          <div class="d">3–4 Nov · Msafiri Co.</div>
+          <span class="pill g">Nje ya Dar</span><span class="pill">Siku 2</span>
+        </div>
+        <div class="trip">
+          <div class="r">Siku nzima ndani ya Dar</div>
+          <div class="d">18 Nov · Bi. Amina</div>
+          <span class="pill">Dar es Salaam</span><span class="pill">Siku 1</span>
+        </div>
+        <div class="trip">
+          <div class="r">Uwanja wa Ndege → Serena</div>
+          <div class="d">6 Nov · Mr. Johnson</div>
+          <span class="pill">Dar es Salaam</span><span class="pill">Siku 1</span>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="lbl">Safari zijazo</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5">Hakuna safari iliyopangwa bado. Ukipaki vizuri, wateja watakupigia.</div>
+        </div>
+      </div>
+      <div class="nav">
+        <div><span>🏠</span>Nyumbani</div>
+        <div><span>📍</span>Leo</div>
+        <div class="on"><span>🧳</span>Safari</div>
+        <div><span>📈</span>Miezi</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ═════ 4 · MIEZI + HATI ═════ -->
+  <div class="col">
+    <div class="cap">4 · Miezi na hati</div>
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>●●● 4G</span></div>
+      <div class="scroll">
+        <div class="top">
+          <div class="hi">Maendeleo yangu<small>Miezi 6 iliyopita</small></div>
+          <div class="av">J</div>
+        </div>
+
+        <div class="card">
+          <div class="lbl">Performance yangu kila mwezi</div>
+          <div class="bars" id="bars"></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5">
+            Hii ni asilimia ya siku ulizokuwa safarini au umepaki kutafuta wateja. Ukiwa juu ya <b>70%</b> umefikia lengo.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="lbl">Nilivyopanda</div>
+          <div class="sec" style="font-size:20px;margin:6px 0 4px">Kutoka 55% hadi 82%</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5">Umepanda tangu Juni. Hongera, endelea hivyo.</div>
+        </div>
+
+        <div class="card">
+          <div class="lbl" style="margin-bottom:4px">Hati zangu</div>
+          <div class="doc"><span>Leseni ya udereva</span><span class="ok">Poa · Mar 2028</span></div>
+          <div class="doc"><span>PSV badge</span><span class="warn">Inaisha siku 41</span></div>
+          <div class="doc"><span>Good conduct</span><span class="ok">Poa · Sep 2027</span></div>
+        </div>
+      </div>
+      <div class="nav">
+        <div><span>🏠</span>Nyumbani</div>
+        <div><span>📍</span>Leo</div>
+        <div><span>🧳</span>Safari</div>
+        <div class="on"><span>📈</span>Miezi</div>
+      </div>
+    </div></div>
+  </div>
+
+</div>
+
+<script>
+  // Kalenda: siku 1–30, hadi 25 zimepita
+  const safari = new Set([3,4,6,11,12,13,18]);
+  const paki   = new Set([5,7,8,10,14,15,19,20,21,24,25]);
+  const rest   = new Set([9,16,23]);
+  const cal = document.getElementById('cal');
+  for(let d=1; d<=30; d++){
+    const el = document.createElement('div');
+    el.textContent = d;
+    el.className = d>25 ? 'f' : safari.has(d) ? 's' : paki.has(d) ? 'p' : rest.has(d) ? 'r' : 'b';
+    cal.appendChild(el);
+  }
+  // Miezi 6 (asilimia)
+  const data = [['Jun',55],['Jul',70],['Ago',62],['Sep',85],['Okt',78],['Nov',82]];
+  const bars = document.getElementById('bars');
+  const H = 105;
+  data.forEach(([m,v],i)=>{
+    const b = document.createElement('div');
+    b.className = 'b' + (i===data.length-1 ? ' now' : '');
+    b.innerHTML = `<em>${v}%</em><i style="height:${(v/100)*H}px"></i>${m}`;
+    bars.appendChild(b);
+  });
+</script>
+</body>
+</html>
