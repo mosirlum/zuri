@@ -1,0 +1,86 @@
+/* Driver portal: made for a phone, in the Zuri colours. Sizes are in rem so the text stays easy to read. */
+.zd { --paper:#faf7f1; --soft:#f1ece1; --cream:#ede5d3; --ink:#1c1814; --ink2:#3a3530; --muted:#695e50; --gold:#b8843a; --gold-deep:#8a5f24; --line:#e3dac7; --green:#2f7d4f; --red:#b3402f; --amber:#a56d0f; --blue:#3b6ea5;
+  min-height: 100dvh; background: var(--paper); color: var(--ink); font-family: var(--font-sans), system-ui, sans-serif; font-size: 1rem; display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; position: relative; }
+@media (min-width: 560px) { body:has(.zd) { background: #d9d2c3; } .zd { box-shadow: 0 0 40px rgba(0,0,0,.15); } }
+.zd * { box-sizing: border-box; }
+.zd-scroll { flex: 1; padding: 14px 16px 96px; }
+.zd-top { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 14px; gap: 10px; }
+.zd-hi { font-family: var(--font-display), Georgia, serif; font-size: 1.85rem; font-weight: 700; line-height: 1.1; }
+.zd-hi small { display: block; font-family: var(--font-sans), sans-serif; font-size: .85rem; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.zd-av { width: 44px; height: 44px; border-radius: 50%; background: var(--gold); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1.05rem; border: 0; cursor: pointer; flex: none; }
+.zd-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+.zd-lbl { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.zd-sec { font-family: var(--font-display), Georgia, serif; font-size: 1.4rem; font-weight: 700; margin: 6px 0 8px; }
+.zd-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.zd-mini { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 8px; text-align: center; }
+.zd-mini .v { font-family: var(--font-display), Georgia, serif; font-size: 2rem; font-weight: 700; line-height: 1; }
+.zd-mini .n { font-size: .78rem; color: var(--muted); margin-top: 4px; line-height: 1.3; font-weight: 600; }
+.zd-hero { background: linear-gradient(160deg, #2a2218, #1c1814); color: #fff; border-radius: 22px; padding: 18px; margin-bottom: 12px; }
+.zd-hero .zd-lbl { color: #cdbb97; }
+.zd-ratio { font-family: var(--font-display), Georgia, serif; font-size: 4rem; font-weight: 700; line-height: 1; margin: 6px 0 2px; color: #f0c779; }
+.zd-ratio small { font-size: 1.6rem; color: #cdbb97; }
+.zd-say { font-size: .98rem; line-height: 1.5; color: #f3ead9; }
+.zd-badge { display: inline-block; margin-top: 10px; border-radius: 99px; padding: 6px 13px; font-size: .82rem; font-weight: 800; }
+.zd-badge.good { background: rgba(47,125,79,.25); color: #8fe0b0; border: 1px solid rgba(143,224,176,.4); }
+.zd-badge.low { background: rgba(201,138,27,.22); color: #f0c779; border: 1px solid rgba(240,199,121,.4); }
+.zd-meter { position: relative; height: 12px; border-radius: 99px; background: rgba(255,255,255,.14); margin: 16px 0 6px; }
+.zd-meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #b8843a, #f0c779); transition: width .9s cubic-bezier(.2,.8,.2,1); }
+.zd-meter b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #fff; opacity: .8; }
+.zd-mlab { display: flex; justify-content: space-between; font-size: .72rem; color: #cdbb97; font-weight: 600; }
+.zd-alert { border-radius: 16px; padding: 14px; font-size: .95rem; line-height: 1.5; margin-bottom: 12px; display: flex; gap: 11px; border: 1px solid; }
+.zd-alert.warn { background: #fff7e3; border-color: #ecd8a3; color: #5b4416; }
+.zd-alert.good { background: #eaf6ee; border-color: #bfe0cb; color: #1f5a3a; }
+.zd-alert.info { background: #eef3f9; border-color: #cbd9ea; color: #2c4a6e; }
+.zd-alert .ic { font-size: 1.5rem; line-height: 1; }
+.zd-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 10px; }
+.zd-cal div { aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; font-size: .8rem; font-weight: 700; }
+.zd-cal .trip { background: var(--green); color: #fff; } .zd-cal .parked { background: var(--gold); color: #fff; } .zd-cal .rest { background: #dfe7f1; color: var(--blue); }
+.zd-cal .office, .zd-cal .none { background: #efc9c1; color: var(--red); } .zd-cal .pending { background: #fff; border: 2px solid var(--gold); color: var(--gold-deep); } .zd-cal .future { border: 1px dashed var(--line); color: var(--muted); }
+.zd-leg { display: flex; gap: 11px; flex-wrap: wrap; margin-top: 10px; font-size: .78rem; color: var(--muted); font-weight: 600; }
+.zd-leg span:before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.zd-today { border: 2px solid var(--gold); background: #fffaf0; }
+.zd-q { font-family: var(--font-display), Georgia, serif; font-size: 1.6rem; font-weight: 700; line-height: 1.15; margin: 4px 0; }
+.zd-s { font-size: .88rem; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+.zd-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.zd-opt { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 8px; text-align: center; font: inherit; font-size: .95rem; font-weight: 800; line-height: 1.25; color: var(--ink); cursor: pointer; transition: transform .15s, background .2s, border-color .2s; }
+.zd-opt:active { transform: scale(.97); }
+.zd-opt span { display: block; font-size: 1.6rem; margin-bottom: 3px; }
+.zd-opt small { display: block; font-size: .74rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.zd-opt.sel { background: var(--gold-deep); border-color: var(--gold-deep); color: #fff; }
+.zd-opt.sel small { color: #fff3dc; }
+.zd-opt:disabled { opacity: .5; cursor: default; }
+.zd-btn { display: block; width: 100%; background: var(--ink); color: #fff; border: 0; border-radius: 14px; padding: 15px; text-align: center; font: inherit; font-weight: 800; font-size: 1rem; margin-top: 12px; cursor: pointer; }
+.zd-btn:disabled { opacity: .45; cursor: default; }
+.zd-spots { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.zd-spots button { background: #fff; border: 1.5px solid var(--line); border-radius: 99px; padding: 9px 14px; font: inherit; font-size: .88rem; font-weight: 700; color: var(--ink); cursor: pointer; }
+.zd-spots button.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+.zd-in { width: 100%; margin-top: 10px; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; font: inherit; font-size: 1rem; background: #fff; }
+.zd-in:focus { outline: none; border-color: var(--gold); }
+.zd-photo { margin-top: 10px; border: 1.5px dashed var(--gold); border-radius: 14px; padding: 16px; text-align: center; font-size: .95rem; font-weight: 700; color: var(--gold-deep); background: #fffaf0; cursor: pointer; display: block; }
+.zd-photo input { display: none; }
+.zd-photo img { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
+.zd-err { color: var(--red); font-weight: 700; font-size: .9rem; margin-top: 10px; }
+.zd-ok { color: var(--green); font-weight: 800; font-size: .95rem; margin-top: 10px; }
+.zd-trip { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 10px; animation: zd-in .35s ease backwards; }
+.zd-trip .r { font-weight: 800; font-size: 1rem; }
+.zd-trip .d { font-size: .85rem; color: var(--muted); margin-top: 3px; }
+.zd-pill { display: inline-block; font-size: .75rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: var(--soft); color: var(--ink2); margin-top: 8px; margin-right: 5px; }
+.zd-pill.g { background: #dcefe3; color: var(--green); }
+.zd-bars { display: flex; align-items: flex-end; gap: 10px; height: 160px; margin-top: 12px; }
+.zd-bars .b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.zd-bars .b i { width: 100%; border-radius: 8px 8px 4px 4px; background: var(--cream); margin-bottom: 6px; transition: height .8s cubic-bezier(.2,.8,.2,1); }
+.zd-bars .b.now i { background: var(--gold); }
+.zd-bars .b em { font-style: normal; color: var(--ink); margin-bottom: 4px; font-size: .85rem; }
+.zd-doc { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: .95rem; font-weight: 600; }
+.zd-doc:last-child { border: 0; }
+.zd-doc .ok { color: var(--green); font-weight: 800; font-size: .85rem; } .zd-doc .warn { color: var(--amber); font-weight: 800; font-size: .85rem; } .zd-doc .bad { color: var(--red); font-weight: 800; font-size: .85rem; }
+.zd-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; display: flex; border-top: 1px solid var(--line); background: #fff; padding: 8px 6px calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 10; }
+.zd-nav a { flex: 1; text-align: center; font-size: .78rem; font-weight: 700; color: var(--muted); text-decoration: none; padding: 4px 0; }
+.zd-nav a.on { color: var(--gold-deep); }
+.zd-nav a span { display: block; font-size: 1.4rem; margin-bottom: 1px; }
+.zd-center { flex: 1; display: grid; place-items: center; text-align: center; padding: 30px; color: var(--muted); }
+.zd-out { background: none; border: 0; color: var(--muted); font: inherit; font-size: .85rem; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 10px 0; }
+@keyframes zd-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.zd-scroll > * { animation: zd-in .4s ease backwards; }
+.zd-scroll > *:nth-child(2) { animation-delay: 60ms; } .zd-scroll > *:nth-child(3) { animation-delay: 120ms; } .zd-scroll > *:nth-child(4) { animation-delay: 180ms; } .zd-scroll > *:nth-child(n+5) { animation-delay: 240ms; }
+@media (prefers-reduced-motion: reduce) { .zd *, .zd-scroll > * { animation: none !important; transition: none !important; } }

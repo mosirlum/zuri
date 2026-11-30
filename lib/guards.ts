@@ -28,6 +28,20 @@ export async function requireBoss(): Promise<Guard> {
   return { session };
 }
 
+// The driver portal is for drivers only. A driver is never let into the admin
+// API either (the middleware blocks it), and the office accounts have no
+// business in the driver endpoints.
+export async function requireDriver(): Promise<Guard> {
+  const session = await auth();
+  if (!session) {
+    return { response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+  }
+  if ((session.user as any)?.role !== "driver") {
+    return { response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
+  }
+  return { session };
+}
+
 export function isGuardFailure(g: Guard): g is { response: NextResponse } {
   return "response" in g;
 }
