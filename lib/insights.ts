@@ -160,6 +160,19 @@ export async function buildInsights(opts: { money: boolean; year?: number; month
       });
     }
   }
+  try {
+    const { todayBoard } = await import("@/lib/driver-perf");
+    const board = await todayBoard();
+    for (const r of board.rows) {
+      if (r.streak >= 2 && r.state !== "trip" && !r.on_leave) {
+        attention.push({
+          id: `dr-idle-${r.driver_id}`, tone: r.streak >= 4 ? "bad" : "warn",
+          title: `${r.name} has not been out or parked for ${r.streak} days`,
+          detail: "Driver", href: `/admin/drivers?driver=${r.driver_id}`, cta: "See drivers",
+        });
+      }
+    }
+  } catch { /* driver tables not created yet: nothing to flag */ }
   for (const b of attnNoDriver as any[]) {
     if (b.cars === 0 || b.no_driver > 0) {
       const hrs = Math.max(0, Math.round((new Date(b.pickup_datetime).getTime() - Date.now()) / 3600000));

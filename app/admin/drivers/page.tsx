@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, memo } from "react";
+import DriverToday from "@/components/DriverToday";
 import { Plus, User, AlertTriangle, CheckCircle, Edit, Phone, Trash2, Info } from "lucide-react";
 
 interface Driver {
@@ -390,6 +391,8 @@ export default function DriversPage() {
           <Plus className="w-4 h-4" /> Add Driver
         </button>
       </div>
+
+      <DriverToday />
 
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex gap-2 flex-wrap">

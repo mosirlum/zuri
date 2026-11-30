@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { TrendingUp, TrendingDown, Minus, Lock, Lightbulb, Stethoscope, CheckCircle2 } from "lucide-react";
 import CountUp from "@/components/CountUp";
+import DriverPerformance from "@/components/DriverPerformance";
 import FindingCard from "@/components/FindingCard";
 import { short, full } from "@/lib/money-rules";
 
@@ -156,6 +157,9 @@ export default function BusinessGrowthPage() {
         )}
         {wins.length > 0 && <div className="space-y-3 mt-3">{wins.map(f => <FindingCard key={f.id} f={f} />)}</div>}
       </section>
+
+      {/* Driver performance */}
+      <DriverPerformance year={d.period.year} month={d.period.month} />
 
       {/* Comparison */}
       <Panel title={`This month against ${m.comparison.label}${m.comparison.sameDays ? " (same days)" : ""}`}>
