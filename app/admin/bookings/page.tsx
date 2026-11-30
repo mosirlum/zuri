@@ -485,6 +485,9 @@ function ViewBookingModal({ booking, onClose }: { booking: any; onClose: () => v
                     </div>
                     <span className="text-xs text-muted">{bv.driver_name || "—"}</span>
                   </div>
+                  {bv.outside_driver && (
+                    <div className="text-xs text-purple-700 mt-1">Driver (not ours): {bv.borrowed_driver_name}{bv.borrowed_driver_phone ? ` · ${bv.borrowed_driver_phone}` : ""}</div>
+                  )}
                   {bv.is_borrowed && bv.borrowed_owner_name && (
                     <div className="text-xs text-purple-700 mt-1">
                       Owner: {bv.borrowed_owner_name}{bv.borrowed_owner_phone ? ` · ${bv.borrowed_owner_phone}` : ""}
@@ -576,7 +579,9 @@ function BookingForm({ booking, onClose, onSave }: { booking?: any; onClose: () 
   const [customerName, setCustomerName] = useState(booking?.customer_name || "");
   const [customerPhone, setCustomerPhone] = useState(booking?.customer_phone || "");
   const [customerEmail, setCustomerEmail] = useState(booking?.customer_email || "");
-  const [serviceType, setServiceType] = useState(booking?.service_type || "car_hire");
+  const knownService = !booking?.service_type || SERVICE_TYPES.some(t => t.value === booking.service_type);
+  const [serviceType, setServiceType] = useState(knownService ? (booking?.service_type || "car_hire") : "other");
+  const [customService, setCustomService] = useState(knownService || booking?.service_type === "other" ? "" : booking.service_type);
   const [rows, setRows] = useState<any[]>(
     booking?.vehicles?.length
       ? booking.vehicles.map((v: any) => ({
@@ -587,8 +592,11 @@ function BookingForm({ booking, onClose, onSave }: { booking?: any; onClose: () 
           borrowed_vehicle_desc: v.borrowed_vehicle_desc || "",
           borrowed_owner_name: v.borrowed_owner_name || "",
           borrowed_owner_phone: v.borrowed_owner_phone || "",
+          outside_driver: !!v.outside_driver,
+          borrowed_driver_name: v.borrowed_driver_name || "",
+          borrowed_driver_phone: v.borrowed_driver_phone || "",
         }))
-      : [{ source: "fleet", vehicle_id: "", driver_id: "", borrowed_vehicle_desc: "", borrowed_owner_name: "", borrowed_owner_phone: "" }]
+      : [{ source: "fleet", vehicle_id: "", driver_id: "", borrowed_vehicle_desc: "", borrowed_owner_name: "", borrowed_owner_phone: "", outside_driver: false, borrowed_driver_name: "", borrowed_driver_phone: "" }]
   );
   const [pickupRegion, setPickupRegion] = useState(booking?.pickup_region || "");
   const [pickupLocation, setPickupLocation] = useState(booking?.pickup_location || "");
@@ -623,7 +631,7 @@ function BookingForm({ booking, onClose, onSave }: { booking?: any; onClose: () 
   const setRow = (i: number, patch: any) =>
     setRows(prev => prev.map((r, idx) => idx === i ? { ...r, ...patch } : r));
   const addRow = () =>
-    setRows(prev => [...prev, { source: "fleet", vehicle_id: "", driver_id: "", borrowed_vehicle_desc: "", borrowed_owner_name: "", borrowed_owner_phone: "" }]);
+    setRows(prev => [...prev, { source: "fleet", vehicle_id: "", driver_id: "", borrowed_vehicle_desc: "", borrowed_owner_name: "", borrowed_owner_phone: "", outside_driver: false, borrowed_driver_name: "", borrowed_driver_phone: "" }]);
   const removeRow = (i: number) =>
     setRows(prev => prev.filter((_, idx) => idx !== i));
 
@@ -653,7 +661,8 @@ function BookingForm({ booking, onClose, onSave }: { booking?: any; onClose: () 
   const needsReturn = !!dropRegion && dropRegion !== "Dar es Salaam";
 
   const rowValid = (r: any) =>
-    r.source === "borrowed" ? !!(r.borrowed_vehicle_desc && r.borrowed_owner_name) : !!r.vehicle_id;
+    (r.source === "borrowed" ? !!(r.borrowed_vehicle_desc && r.borrowed_owner_name) : !!r.vehicle_id)
+    && (!r.outside_driver || !!String(r.borrowed_driver_name || "").trim());
   // Caught in the form as well as on the server, so the mistake is obvious
   // while the dates are still on screen.
   const dateError = (() => {
@@ -678,12 +687,14 @@ function BookingForm({ booking, onClose, onSave }: { booking?: any; onClose: () 
         id: booking?.id,
         customer_name: customerName, customer_phone: customerPhone,
         customer_email: customerEmail, status: booking?.status || "confirmed",
-        service_type: serviceType,
+        service_type: serviceType === "other" ? (customService.trim() || "other") : serviceType,
         vehicles: rows.map(r => ({
           id: r.id,
           is_borrowed: r.source === "borrowed",
           vehicle_id: r.source === "borrowed" ? null : (r.vehicle_id || null),
-          driver_id: r.driver_id || null,
+          driver_id: r.outside_driver ? null : (r.driver_id || null),
+          borrowed_driver_name: r.outside_driver ? String(r.borrowed_driver_name || "").trim() : null,
+          borrowed_driver_phone: r.outside_driver ? (r.borrowed_driver_phone || null) : null,
           borrowed_vehicle_desc: r.source === "borrowed" ? r.borrowed_vehicle_desc : null,
           borrowed_owner_name: r.source === "borrowed" ? r.borrowed_owner_name : null,
           borrowed_owner_phone: r.source === "borrowed" ? r.borrowed_owner_phone : null,
@@ -733,6 +744,9 @@ function BookingForm({ booking, onClose, onSave }: { booking?: any; onClose: () 
             <select value={serviceType} onChange={e => setServiceType(e.target.value)} className={sel}>
               {SERVICE_TYPES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
+            {serviceType === "other" && (
+              <input value={customService} onChange={e => setCustomService(e.target.value)} maxLength={60} autoComplete="off" className={`${inp} mt-2`} placeholder="What is the service? e.g. Airport pickup, Funeral transport" />
+            )}
           </div>
 
           <div>
@@ -818,10 +832,17 @@ function BookingForm({ booking, onClose, onSave }: { booking?: any; onClose: () 
                         </div>
                         <div>
                           <label className={lbl}>Driver</label>
-                          <select value={r.driver_id} onChange={e => setRow(i, { driver_id: e.target.value })} className={sel}>
+                          <select value={r.outside_driver ? "__outside" : r.driver_id} onChange={e => e.target.value === "__outside" ? setRow(i, { outside_driver: true, driver_id: "" }) : setRow(i, { outside_driver: false, driver_id: e.target.value })} className={sel}>
                             <option value="">— Select —</option>
                             {drivers.map((d: any) => <option key={d.id} value={d.id}>{d.full_name}{busy.drivers[d.id] ? " — busy" : ""}{d.status === "leave" ? " — on leave" : ""}</option>)}
+                            <option value="__outside">Someone else (the owner's driver)…</option>
                           </select>
+                          {r.outside_driver && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                              <input value={r.borrowed_driver_name} onChange={e => setRow(i, { borrowed_driver_name: e.target.value })} autoComplete="off" className={inp} placeholder="Driver name *" />
+                              <input value={r.borrowed_driver_phone} onChange={e => setRow(i, { borrowed_driver_phone: e.target.value })} autoComplete="off" className={inp} placeholder="Driver phone" />
+                            </div>
+                          )}
                         </div>
                       </div>
                     ) : (
@@ -840,10 +861,17 @@ function BookingForm({ booking, onClose, onSave }: { booking?: any; onClose: () 
                         </div>
                         <div className="sm:col-span-2">
                           <label className={lbl}>Driver</label>
-                          <select value={r.driver_id} onChange={e => setRow(i, { driver_id: e.target.value })} className={sel}>
+                          <select value={r.outside_driver ? "__outside" : r.driver_id} onChange={e => e.target.value === "__outside" ? setRow(i, { outside_driver: true, driver_id: "" }) : setRow(i, { outside_driver: false, driver_id: e.target.value })} className={sel}>
                             <option value="">— Select —</option>
                             {drivers.map((d: any) => <option key={d.id} value={d.id}>{d.full_name}{busy.drivers[d.id] ? " — busy" : ""}{d.status === "leave" ? " — on leave" : ""}</option>)}
+                            <option value="__outside">Someone else (the owner's driver)…</option>
                           </select>
+                          {r.outside_driver && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                              <input value={r.borrowed_driver_name} onChange={e => setRow(i, { borrowed_driver_name: e.target.value })} autoComplete="off" className={inp} placeholder="Driver name *" />
+                              <input value={r.borrowed_driver_phone} onChange={e => setRow(i, { borrowed_driver_phone: e.target.value })} autoComplete="off" className={inp} placeholder="Driver phone" />
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}

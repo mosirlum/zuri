@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { neon } from "@neondatabase/serverless";
 import { logActivity } from "@/lib/activity";
+import { ensureOutsideDriverColumns } from "@/lib/ensure-outside-driver";
 
 const sql = neon(process.env.DATABASE_URL!);
 
@@ -10,6 +11,7 @@ export async function GET() {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
+    await ensureOutsideDriverColumns();
     // One booking is one job for the customer, but it may have used several
     // cars — each with its own driver and its own costs.
     const bookings = await sql`
@@ -25,7 +27,10 @@ export async function GET() {
               'vehicle_make', v.make,
               'vehicle_model', v.model,
               'plate_number', v.plate_number,
-              'driver_name', d.full_name,
+              'driver_name', COALESCE(d.full_name, bv.borrowed_driver_name),
+              'outside_driver', (bv.driver_id IS NULL AND bv.borrowed_driver_name IS NOT NULL),
+              'borrowed_driver_name', bv.borrowed_driver_name,
+              'borrowed_driver_phone', bv.borrowed_driver_phone,
               'is_borrowed', bv.is_borrowed,
               'borrowed_vehicle_desc', bv.borrowed_vehicle_desc,
               'borrowed_owner_name', bv.borrowed_owner_name,
@@ -146,6 +151,7 @@ export async function POST(req: NextRequest) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
+    await ensureOutsideDriverColumns();
     const body = await req.json();
 
     const dateError = checkDates(body);
@@ -200,12 +206,15 @@ export async function POST(req: NextRequest) {
       await sql`
         INSERT INTO booking_vehicles (
           booking_id, vehicle_id, driver_id, is_borrowed,
+          borrowed_driver_name, borrowed_driver_phone,
           borrowed_vehicle_desc, borrowed_owner_name, borrowed_owner_phone
         ) VALUES (
           ${booking.id},
           ${isBorrowed ? null : (v.vehicle_id || null)},
           ${v.driver_id || null},
           ${isBorrowed},
+          ${!v.driver_id ? (v.borrowed_driver_name || null) : null},
+          ${!v.driver_id ? (v.borrowed_driver_phone || null) : null},
           ${isBorrowed ? (v.borrowed_vehicle_desc || null) : null},
           ${isBorrowed ? (v.borrowed_owner_name || null) : null},
           ${isBorrowed ? (v.borrowed_owner_phone || null) : null}
@@ -226,6 +235,7 @@ export async function PUT(req: NextRequest) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
+    await ensureOutsideDriverColumns();
     const body = await req.json();
     if (!body.id) return NextResponse.json({ error: "Missing booking id" }, { status: 400 });
 
@@ -294,6 +304,8 @@ export async function PUT(req: NextRequest) {
             UPDATE booking_vehicles SET
               vehicle_id = ${isBorrowed ? null : (v.vehicle_id || null)},
               driver_id = ${v.driver_id || null},
+              borrowed_driver_name = ${!v.driver_id ? (v.borrowed_driver_name || null) : null},
+              borrowed_driver_phone = ${!v.driver_id ? (v.borrowed_driver_phone || null) : null},
               is_borrowed = ${isBorrowed},
               borrowed_vehicle_desc = ${isBorrowed ? (v.borrowed_vehicle_desc || null) : null},
               borrowed_owner_name = ${isBorrowed ? (v.borrowed_owner_name || null) : null},
@@ -305,12 +317,15 @@ export async function PUT(req: NextRequest) {
           await sql`
             INSERT INTO booking_vehicles (
               booking_id, vehicle_id, driver_id, is_borrowed,
+              borrowed_driver_name, borrowed_driver_phone,
               borrowed_vehicle_desc, borrowed_owner_name, borrowed_owner_phone
             ) VALUES (
               ${body.id},
               ${isBorrowed ? null : (v.vehicle_id || null)},
               ${v.driver_id || null},
               ${isBorrowed},
+              ${!v.driver_id ? (v.borrowed_driver_name || null) : null},
+              ${!v.driver_id ? (v.borrowed_driver_phone || null) : null},
               ${isBorrowed ? (v.borrowed_vehicle_desc || null) : null},
               ${isBorrowed ? (v.borrowed_owner_name || null) : null},
               ${isBorrowed ? (v.borrowed_owner_phone || null) : null}
