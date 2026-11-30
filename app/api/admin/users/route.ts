@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    if (!["super_admin", "staff"].includes(body.role)) {
+    if (!["super_admin", "staff", "driver"].includes(body.role)) {
       return NextResponse.json({ error: "Invalid role" }, { status: 400 });
     }
     if (String(body.password).length < 8) {
@@ -70,10 +70,17 @@ export async function POST(req: NextRequest) {
     // If the new account is a driver, create their linked driver record
     // automatically so they appear on the Drivers page right away.
     if (body.role === "driver") {
-      await sql`
-        INSERT INTO drivers (user_id, full_name, phone, email, status)
-        VALUES (${newUser.id}, ${body.full_name}, ${body.phone || null}, ${body.email}, 'available')
-      `;
+      // Link the login to a driver the office already keeps, or make a new driver record.
+      const linkId = Number(body.driver_id);
+      const linked = Number.isInteger(linkId) && linkId > 0
+        ? await sql`UPDATE drivers SET user_id = ${newUser.id}, updated_at = NOW() WHERE id = ${linkId} AND user_id IS NULL RETURNING id`
+        : [];
+      if (linked.length === 0) {
+        await sql`
+          INSERT INTO drivers (user_id, full_name, phone, email, status)
+          VALUES (${newUser.id}, ${body.full_name}, ${body.phone || null}, ${body.email}, 'available')
+        `;
+      }
     }
 
     return NextResponse.json(newUser);
@@ -97,7 +104,7 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "You cannot deactivate your own account" }, { status: 400 });
     }
 
-    if (!["super_admin", "staff"].includes(body.role)) {
+    if (!["super_admin", "staff", "driver"].includes(body.role)) {
       return NextResponse.json({ error: "Invalid role" }, { status: 400 });
     }
     if (body.new_password && String(body.new_password).length < 8) {

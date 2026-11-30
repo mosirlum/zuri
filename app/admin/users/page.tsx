@@ -17,11 +17,13 @@ interface AppUser {
 const roleColors: Record<string, string> = {
   super_admin: "bg-gold/20 text-gold border border-gold/30",
   staff: "bg-blue-100 text-blue-700",
+  driver: "bg-emerald-100 text-emerald-700",
 };
 
 const roleLabels: Record<string, string> = {
   super_admin: "Boss / Super Admin",
   staff: "Staff",
+  driver: "Driver",
 };
 
 function DeleteUserModal({ user, onClose, onDeleted }: {
@@ -112,6 +114,14 @@ function UserForm({ user, onClose, onSave }: {
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState(user?.phone || "");
   const [role, setRole] = useState(user?.role || "staff");
+  const [driverId, setDriverId] = useState("");
+  const [freeDrivers, setFreeDrivers] = useState<{ id: number; full_name: string }[]>([]);
+  useEffect(() => {
+    if (user || role !== "driver") return;
+    fetch("/api/admin/drivers").then(r => r.json()).then(list => {
+      if (Array.isArray(list)) setFreeDrivers(list.filter((d: any) => !d.user_id).map((d: any) => ({ id: d.id, full_name: d.full_name })));
+    }).catch(() => {});
+  }, [user, role]);
   const [isActive, setIsActive] = useState(user?.is_active ?? true);
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -141,6 +151,7 @@ function UserForm({ user, onClose, onSave }: {
                 phone: phone || null,
                 role,
                 password,
+                driver_id: role === "driver" && driverId ? Number(driverId) : undefined,
               }
         ),
       });
@@ -200,8 +211,20 @@ function UserForm({ user, onClose, onSave }: {
             <select value={role} onChange={e => setRole(e.target.value)} className={sel}>
               <option value="staff">Staff (no Finance / Reports / Users)</option>
               <option value="super_admin">Boss / Super Admin (full access)</option>
+              <option value="driver">Driver (driver portal only, sees no money)</option>
             </select>
           </div>
+
+          {!user && role === "driver" && (
+            <div>
+              <label className={lbl}>Which driver is this?</label>
+              <select value={driverId} onChange={e => setDriverId(e.target.value)} className={sel}>
+                <option value="">A new driver (create the record)</option>
+                {freeDrivers.map(d => <option key={d.id} value={d.id}>{d.full_name} (already on the Drivers page)</option>)}
+              </select>
+              <p className="text-xs text-muted mt-1.5">The driver signs in with this email and password and lands on the driver portal.</p>
+            </div>
+          )}
 
           {!user && (
             <div>
