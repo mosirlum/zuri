@@ -9,6 +9,7 @@ type Row = {
   state: "trip" | "parked" | "office" | "rest" | "none" | "pending" | "future";
   spot: string | null; log_id: number | null; has_photo: boolean; at: string | null; set_by: string | null;
   trip_ref: string | null; ratio: number | null; streak: number;
+  reason: string | null; since: string | null; lat: number | null; lng: number | null; trip_confirmed_at: string | null;
 };
 type Board = { target: number; day: string; rows: Row[] };
 
@@ -98,8 +99,13 @@ export default function DriverToday() {
                   )}
                   <div className="text-sm text-muted mt-1.5">
                     {r.state === "trip" && r.trip_ref ? `Booking ${r.trip_ref}` : null}
-                    {r.state === "parked" ? `${r.spot || "Place not given"}${r.at ? ` · ${r.at}` : ""}${r.set_by === "office" ? " · set by the office" : ""}` : null}
-                    {(r.state === "office" || r.state === "rest") && r.at ? `Sent at ${r.at}${r.set_by === "office" ? " · set by the office" : ""}` : null}
+                    {r.state === "parked" ? `${r.spot || "Place not given"}${r.since ? ` · parked since ${r.since}` : ""}${r.set_by === "office" ? " · set by the office" : r.at ? ` · sent ${r.at}` : ""}` : null}
+                    {r.state === "office" ? `${r.reason ? `Reason: ${r.reason}` : "No reason given"}${r.set_by === "office" ? " · set by the office" : r.at ? ` · sent ${r.at}` : ""}` : null}
+                    {r.state === "rest" && r.at ? `Sent at ${r.at}${r.set_by === "office" ? " · set by the office" : ""}` : null}
+                    {r.state === "trip" ? <div className={r.trip_confirmed_at ? "text-emerald-700" : "text-amber-700"}>{r.trip_confirmed_at ? `✓ Driver confirmed the trip at ${r.trip_confirmed_at}` : "Driver has not confirmed the trip today"}</div> : null}
+                    {r.state === "parked" && r.lat !== null && r.lng !== null ? (
+                      <a href={`https://www.google.com/maps?q=${r.lat},${r.lng}`} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline block mt-0.5">Open the location on the map</a>
+                    ) : r.state === "parked" ? <div className="text-amber-700">Location was not shared</div> : null}
                   </div>
                 </div>
               </div>

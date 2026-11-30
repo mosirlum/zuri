@@ -8,7 +8,7 @@ export type DriverData = {
   driver: { id: number; name: string; first: string };
   target: number; spots: string[];
   period: { label: string; day: number; days: number };
-  today: { iso: string; label: string; state: DayState; spot: string | null; hasPhoto: boolean; at: string | null; tripRef: string | null };
+  today: { iso: string; label: string; state: DayState; spot: string | null; hasPhoto: boolean; at: string | null; tripRef: string | null; reason: string | null; since: string | null; trips: DTrip[]; confirmedRef: string | null; confirmedAt: string | null };
   month: { ratio: number | null; working: number; trip: number; parked: number; office: number; rest: number; days: DayState[] };
   nudge: { tone: "good" | "warn" | "info"; text: string };
   streak: number;

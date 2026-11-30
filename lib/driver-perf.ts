@@ -41,6 +41,18 @@ export function ensureDriverTables(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW(),
         UNIQUE (driver_id, day)
       )`;
+      await sql`ALTER TABLE driver_status_log ADD COLUMN IF NOT EXISTS reason TEXT`;
+      await sql`ALTER TABLE driver_status_log ADD COLUMN IF NOT EXISTS since_time TEXT`;
+      await sql`ALTER TABLE driver_status_log ADD COLUMN IF NOT EXISTS lat DOUBLE PRECISION`;
+      await sql`ALTER TABLE driver_status_log ADD COLUMN IF NOT EXISTS lng DOUBLE PRECISION`;
+      await sql`CREATE TABLE IF NOT EXISTS driver_trip_checkin (
+        id SERIAL PRIMARY KEY,
+        driver_id INTEGER NOT NULL REFERENCES drivers(id) ON DELETE CASCADE,
+        day DATE NOT NULL,
+        booking_ref TEXT NOT NULL,
+        at TIMESTAMPTZ DEFAULT NOW(),
+        UNIQUE (driver_id, day)
+      )`;
       await sql`CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TIMESTAMPTZ DEFAULT NOW())`;
     })().catch((e) => { ensured = null; throw e; });
   }
@@ -62,7 +74,7 @@ export async function getDriverSettings(): Promise<{ target: number; spots: stri
 /* ------------------------------------------------------------------ loading the facts */
 
 export type TripRow = { driver_id: number; booking_id: number; ref: string; from: string; to: string; d0: string; d1: string; customer: string | null; pickup_region: string | null; dropoff_region: string | null };
-export type LogRow = { id: number; driver_id: number; day: string; status: "parked" | "office" | "rest"; spot: string | null; has_photo: boolean; set_by: string; updated_at: string };
+export type LogRow = { id: number; driver_id: number; day: string; status: "parked" | "office" | "rest"; spot: string | null; has_photo: boolean; set_by: string; updated_at: string; reason: string | null; since_time: string | null; lat: number | null; lng: number | null };
 
 export async function loadTrips(from: string, to: string, driverId?: number): Promise<TripRow[]> {
   const rows = await sql`
@@ -88,7 +100,7 @@ export async function loadTrips(from: string, to: string, driverId?: number): Pr
 export async function loadLogs(from: string, to: string, driverId?: number): Promise<LogRow[]> {
   await ensureDriverTables();
   const rows = await sql`
-    SELECT id, driver_id, to_char(day, 'YYYY-MM-DD') AS day, status, spot, (photo_data IS NOT NULL) AS has_photo, set_by, updated_at
+    SELECT id, driver_id, to_char(day, 'YYYY-MM-DD') AS day, status, spot, (photo_data IS NOT NULL) AS has_photo, set_by, updated_at, reason, since_time, lat, lng
     FROM driver_status_log
     WHERE day BETWEEN ${from}::date AND ${to}::date
       AND (${driverId ?? null}::int IS NULL OR driver_id = ${driverId ?? null}::int)`;
@@ -200,6 +212,7 @@ export type TodayRow = {
   driver_id: number; name: string; has_account: boolean; on_leave: boolean;
   state: DayState; spot: string | null; log_id: number | null; has_photo: boolean; at: string | null; set_by: string | null;
   trip_ref: string | null; ratio: number | null; streak: number;
+  reason: string | null; since: string | null; lat: number | null; lng: number | null; trip_confirmed_at: string | null;
 };
 
 export async function todayBoard(): Promise<{ target: number; day: string; rows: TodayRow[] }> {
@@ -207,6 +220,7 @@ export async function todayBoard(): Promise<{ target: number; day: string; rows:
   const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7)) - 1;
   const from = monthStartISO(m === 0 ? y - 1 : y, m === 0 ? 11 : m - 1);
   const [drivers, set, trips, logs] = await Promise.all([listDrivers(), getDriverSettings(), loadTrips(from, today), loadLogs(from, today)]);
+  const checks = (await sql`SELECT driver_id, at FROM driver_trip_checkin WHERE day = ${today}::date`) as any[];
   const rows: TodayRow[] = drivers.map((d) => {
     const dt = trips.filter((t) => t.driver_id === d.id);
     const tDays = tripDaySet(dt);
@@ -221,6 +235,9 @@ export async function todayBoard(): Promise<{ target: number; day: string; rows:
       state: st, spot: st === "trip" ? null : log?.spot ?? null, log_id: st === "trip" ? null : log?.id ?? null, has_photo: st === "trip" ? false : !!log?.has_photo,
       at: st === "trip" ? null : eatTime(log?.updated_at), set_by: st === "trip" ? null : log?.set_by ?? null,
       trip_ref: tripToday?.ref ?? null, ratio: cur.ratio, streak: idleStreak(today, tDays, byDay),
+      reason: st === "trip" ? null : log?.reason ?? null, since: st === "parked" ? log?.since_time ?? null : null,
+      lat: st === "parked" ? log?.lat ?? null : null, lng: st === "parked" ? log?.lng ?? null : null,
+      trip_confirmed_at: st === "trip" ? eatTime(checks.find((c) => c.driver_id === d.id)?.at) : null,
     };
   });
   return { target: set.target, day: today, rows };
