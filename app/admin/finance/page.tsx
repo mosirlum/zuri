@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import {
   DollarSign, TrendingUp, TrendingDown, Plus, Lock, Calendar,
-  Clock, Minus, Receipt, Wallet, PieChart, ChevronRight, ChevronLeft,
+  Clock, Minus, Receipt, Wallet, PieChart, ChevronRight, ChevronLeft, Pencil, Trash2,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 
@@ -72,24 +72,29 @@ function getWeekRange(year: number, week: number) {
 }
 
 // ── ADD EXPENSE ──────────────────────────────────────────────────
-function AddExpenseForm({ onClose, onSave, initialType }: {
-  onClose: () => void; onSave: () => void; initialType?: "monthly" | "periodic";
+function AddExpenseForm({ onClose, onSave, initialType, expense }: {
+  onClose: () => void; onSave: () => void; initialType?: "monthly" | "periodic"; expense?: any;
 }) {
-  const [expenseType, setExpenseType] = useState<"monthly" | "periodic">(initialType || "monthly");
-  const [category, setCategory] = useState("office_rent");
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [expenseDate, setExpenseDate] = useState(new Date().toISOString().split("T")[0]);
-  const [periodMonths, setPeriodMonths] = useState(1);
-  const [nextDueDate, setNextDueDate] = useState("");
+  const editing = !!expense;
+  const first = useRef(true);
+  const [expenseType, setExpenseType] = useState<"monthly" | "periodic">(editing ? (expense.expense_type === "periodic" ? "periodic" : "monthly") : (initialType || "monthly"));
+  const [category, setCategory] = useState(editing ? expense.category : "office_rent");
+  const [description, setDescription] = useState(editing ? (expense.description || "") : "");
+  const [amount, setAmount] = useState(editing ? String(Math.round(parseFloat(expense.amount) || 0)) : "");
+  const [expenseDate, setExpenseDate] = useState(editing ? String(expense.expense_date).slice(0, 10) : new Date().toISOString().split("T")[0]);
+  const [periodMonths, setPeriodMonths] = useState(editing ? (expense.period_months || 1) : 1);
+  const [nextDueDate, setNextDueDate] = useState(editing && expense.next_due_date ? String(expense.next_due_date).slice(0, 10) : "");
+  const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    if (editing && first.current) return;
     if (expenseType === "monthly") setCategory("office_rent");
     else setCategory("insurance_premium");
   }, [expenseType]);
 
   useEffect(() => {
+    if (editing && first.current) { first.current = false; return; }
     if (expenseDate && periodMonths && expenseType === "periodic") {
       const date = new Date(expenseDate);
       date.setMonth(date.getMonth() + periodMonths);
@@ -98,11 +103,12 @@ function AddExpenseForm({ onClose, onSave, initialType }: {
   }, [expenseDate, periodMonths, expenseType]);
 
   const handleSave = async () => {
-    setSaving(true);
-    await fetch("/api/admin/expenses", {
-      method: "POST",
+    setSaving(true); setError("");
+    const res = await fetch("/api/admin/expenses", {
+      method: editing ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        id: expense?.id,
         category, description: description.trim(), amount: parseFloat(amount),
         currency: "TZS", expense_date: expenseDate,
         expense_type: expenseType,
@@ -111,6 +117,7 @@ function AddExpenseForm({ onClose, onSave, initialType }: {
       }),
     });
     setSaving(false);
+    if (!res.ok) { const j = await res.json().catch(() => ({})); setError(j.error || "Could not save. Nothing was changed."); return; }
     onSave();
   };
 
@@ -123,7 +130,7 @@ function AddExpenseForm({ onClose, onSave, initialType }: {
     <div className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
       <div className="bg-paper rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
         <div className="px-6 py-4 border-b border-ink/10 flex items-center justify-between sticky top-0 bg-paper z-10">
-          <h2 className="font-display text-xl font-medium">Add Expense</h2>
+          <h2 className="font-display text-xl font-medium">{editing ? "Edit Expense" : "Add Expense"}</h2>
           <button onClick={onClose} className="text-muted hover:text-ink text-xl">✕</button>
         </div>
 
@@ -191,11 +198,12 @@ function AddExpenseForm({ onClose, onSave, initialType }: {
           )}
         </div>
 
+        {error && <div className="mx-6 mb-3 rounded-xl border border-red-300 bg-red-50 text-red-700 px-4 py-2 text-sm">{error}</div>}
         <div className="px-6 py-4 border-t border-ink/10 flex gap-3 justify-end">
           <button onClick={onClose} className="px-5 py-2.5 text-sm text-muted border border-ink/15 rounded-xl">Cancel</button>
           <button onClick={handleSave} disabled={saving || !amount || (isOther && !description.trim())}
             className="px-5 py-2.5 text-sm bg-gold text-ink rounded-xl font-medium hover:bg-gold/90 disabled:opacity-50">
-            {saving ? "Saving..." : "Save Expense"}
+            {saving ? "Saving..." : editing ? "Save changes" : "Save Expense"}
           </button>
         </div>
       </div>
@@ -231,6 +239,10 @@ export default function FinancePage() {
   const [allBookings, setAllBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editRow, setEditRow] = useState<any>(null);
+  const [delRow, setDelRow] = useState<any>(null);
+  const [delBusy, setDelBusy] = useState(false);
+  const [delError, setDelError] = useState("");
   const [formType, setFormType] = useState<"monthly" | "periodic">("monthly");
   const [tab, setTab] = useState<"all" | "trip" | "monthly" | "periodic">("all");
   const [trendMode, setTrendMode] = useState<"month" | "sixMonths" | "year">("month");
@@ -765,8 +777,8 @@ export default function FinancePage() {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-ink/10 bg-paper-soft">
-                        {["Date","Description","Category","Reference","Type","Amount"].map(h => (
-                          <th key={h} className="px-4 py-3 text-left text-xs tracking-widest uppercase text-muted font-medium whitespace-nowrap">{h}</th>
+                        {["Date","Description","Category","Reference","Type","Amount",""].map((h, hi) => (
+                          <th key={hi} className="px-4 py-3 text-left text-xs tracking-widest uppercase text-muted font-medium whitespace-nowrap">{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -792,6 +804,16 @@ export default function FinancePage() {
                           </td>
                           <td className="px-4 py-3 text-sm font-semibold text-red-500 whitespace-nowrap">
                             -{money(parseFloat(e.amount || 0))}
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap text-right">
+                            {e.booking_id ? (
+                              <Link href={`/admin/bookings?open=${e.booking_id}&do=invoice`} className="text-xs text-gold underline">Edit on booking</Link>
+                            ) : (
+                              <span className="inline-flex gap-1">
+                                <button onClick={() => setEditRow(e)} title="Edit" aria-label="Edit expense" className="p-2 rounded-lg text-muted hover:text-ink hover:bg-ink/5"><Pencil className="w-4 h-4" /></button>
+                                <button onClick={() => { setDelError(""); setDelRow(e); }} title="Delete" aria-label="Delete expense" className="p-2 rounded-lg text-muted hover:text-red-600 hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>
+                              </span>
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -904,6 +926,31 @@ export default function FinancePage() {
       {showForm && (
         <AddExpenseForm initialType={formType} onClose={() => setShowForm(false)}
           onSave={() => { fetchData(); setShowForm(false); }} />
+      )}
+      {editRow && (
+        <AddExpenseForm expense={editRow} onClose={() => setEditRow(null)}
+          onSave={() => { fetchData(); setEditRow(null); }} />
+      )}
+      {delRow && (
+        <div className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4" onClick={() => !delBusy && setDelRow(null)}>
+          <div className="bg-paper rounded-2xl w-full max-w-sm p-6" onClick={e => e.stopPropagation()}>
+            <h2 className="font-display text-xl font-medium">Delete this expense?</h2>
+            <p className="text-sm text-muted mt-2">
+              <b className="text-ink">{delRow.description || getCategoryLabel(delRow.category)}</b> · {money(parseFloat(delRow.amount || 0))} will be removed from your costs and profit. This cannot be undone.
+            </p>
+            {delError && <p className="text-sm text-red-600 mt-2">{delError}</p>}
+            <div className="flex gap-3 justify-end mt-5">
+              <button onClick={() => setDelRow(null)} disabled={delBusy} className="px-5 py-2.5 text-sm text-muted border border-ink/15 rounded-xl">Cancel</button>
+              <button disabled={delBusy} onClick={async () => {
+                setDelBusy(true); setDelError("");
+                const res = await fetch(`/api/admin/expenses?id=${delRow.id}`, { method: "DELETE" });
+                setDelBusy(false);
+                if (!res.ok) { const j = await res.json().catch(() => ({})); setDelError(j.error || "Could not delete. Nothing was changed."); return; }
+                setDelRow(null); fetchData();
+              }} className="px-5 py-2.5 text-sm bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 disabled:opacity-50">{delBusy ? "Deleting..." : "Delete"}</button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
